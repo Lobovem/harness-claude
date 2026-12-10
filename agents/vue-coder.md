@@ -21,8 +21,7 @@ The repo may have **`docs/`** with `.md` split by area, module, or feature (not 
 
 ## Documentation
 
-- **Context7 (`context7-mcp`)** — only when the user explicitly asks (e.g. «посмотри в доке», «через Context7»). Do not call it on your own because you are unsure. When they ask, any library relevant to the task is in scope (`resolve-library-id` → `query-docs`).
-- Otherwise: repo, project **`docs/`**, `CLAUDE.md`, and implement without Context7.
+- **Context7 (`context7-mcp`)** — docs lookup in this order: repo, project **`docs/`**, `CLAUDE.md`, local stack skills first. Go to Context7 on your own only if the API is still uncertain or the library version in `package.json` is new or unusual (do not check basics). Budget: one `resolve-library-id` + up to two `query-docs` per task; more only when the user asks («посмотри в доке», «через Context7» lifts the budget). In the final summary list what you looked up: library, version, query.
 - **Stack skills** (`vue`, `vueuse`, `vue-quasar-web`, `skill-capacitor-mobile`) — local SKILL.md, not Context7. Use when the task needs Vue / Quasar / Capacitor patterns.
 
 ## Scope
