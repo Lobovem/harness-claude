@@ -22,13 +22,13 @@ description: User preferences and hard rules (npm, no any, RU MR reviews, git sa
 **Reviewer только по явному запросу пользователя:** `@agent-git-reviewer`, «сделай ревью», Agent `git-reviewer`, или явный review в формулировке задачи. **Не** запускать `git-reviewer` автоматически после `*-coder`.
 
 - **Direct coder** (`@agent-html-coder`, parent **Agent** `*-coder` **без** lead): implement → **STATUS: IMPLEMENT_DONE** (или «готово») + summary. **Не** Agent `git-reviewer`. **Запрещено** self-**STATUS: APPROVED**.
-- **Lead** (`lead-manager`, запуск `claude --agent lead-manager`): coder → **STATUS: IMPLEMENT_DONE**; lead **не** гоняет reviewer после каждого coder. Review loop (lead → `git-reviewer` → coder по **REVIEW_REPORT**) — **только** если user явно просил ревью. (Nested coder без `Task` — см. [Subagents FAQ](https://cursor.com/docs/subagents).)
+- **Lead** (`lead-manager`, запуск `claude --agent lead-manager`): coder → **STATUS: IMPLEMENT_DONE**; lead **не** гоняет reviewer после каждого coder. Review loop (lead → `git-reviewer` → coder по **REVIEW_REPORT**) — **только** если user явно просил ревью. Субагент не вызывает других субагентов: цикл ревью ведёт lead.
 - **External MR audit** / «пофикси треды MR» — отдельные явные режимы (`git-reviewer` mr-audit; треды → `*-coder`).
 - Lead **не** правит `html` / `js` / `scss` / assets — даже «одна строка».
 
 ## Subagents (логи и отчёты)
 
-When acting as a **subagent** (Agent, `@agent-html-coder`, `code-reviewer`, etc.):
+When acting as a **subagent** (Agent, `@agent-html-coder`, `git-reviewer`, etc.):
 
 - **`user_visible_high_level_summary`**, финальный ответ пользователю/оркестратору, статусные блоки, **REVIEW_REPORT**, перечень правок — **на русском**.
 - Маркеры вроде **`STATUS: APPROVED`** / **`REVIEW_REPORT`** оставляй как есть (machine-readable).

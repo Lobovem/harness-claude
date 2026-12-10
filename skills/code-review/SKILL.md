@@ -19,6 +19,25 @@ Reviewer **readonly** — не правит файлы репозитория.
 
 ---
 
+## Что проверять (общее, для internal и mr-audit)
+
+1. **Правила репо**: если есть `.ai/review.md` или `AGENTS.md` — прочитать до ревью; они дополняют общие и приоритетнее.
+2. **Объём**: замечания только к изменённым строкам (окружающий код читать можно). Целевая ветка — через `git merge-base`, не «всегда develop»; diff трёхточечный: `git diff <target>...HEAD`. Чужие merge/bot-коммиты в диапазоне → спросить, что ревьюить.
+3. **Проверять, а не предполагать**: «не используется» / «дубль» — сначала `grep`.
+4. **Приоритеты**: Блокер / Важно / Мелочь, мелочи одним блоком. В mr-audit: Блокер+Важно → «Критические», Мелочь → «Стиль», идеи → «Предложения».
+5. **Что искать**:
+   - секреты в коде, сырой HTML, `target="_blank"` без `rel`;
+   - необработанные ошибки в async, гонки запросов, лоадер не сбрасывается при ошибке;
+   - подписки и таймеры без отписки;
+   - лишняя работа на каждый рендер, вложенные циклы по большим массивам;
+   - дубли существующего кода, мёртвый и закомментированный код;
+   - `any`, отладочные `console.log`.
+6. **Чего не делать**: не предлагать большие рефакторинги, новые библиотеки, миграцию стека; не ревьюить lockfile, `dist`, автогенерированные файлы, чисто форматирующие правки.
+7. **Вопросы к автору**: чего не видно из кода — спрашивать, не додумывать.
+8. **Формат замечания**: `файл:строка`, что не так, почему, как исправить; в конце 2–3 пункта «что хорошо».
+
+---
+
 ## Internal (uncommitted diff)
 
 **Кто вызывает reviewer** — см. `user-feedback` → **Lead-manager / review**. Default после coder: **без** review. Цикл coder↔reviewer до **STATUS: APPROVED** — **не** обязательный default.
@@ -27,13 +46,15 @@ Reviewer **readonly** — не правит файлы репозитория.
 
 После implement → **STATUS: IMPLEMENT_DONE** / готово. **Не** авто-Agent `git-reviewer`. **Запрещено** self-**STATUS: APPROVED**.
 
-Agent `git-reviewer` — только если user явно просил ревью (`@agent-git-reviewer`, «сделай ревью», Agent git-reviewer). Тогда на **REVIEW_REPORT** — fix → снова reviewer по запросу / до **STATUS: APPROVED**, если user держит цикл.
+`git-reviewer` — только если user явно просил ревью (`@agent-git-reviewer`, «сделай ревью»). Субагент-coder сам его не запускает (субагент не вызывает субагентов): ревью стартует user или parent. Coder только правит замечания из **REVIEW_REPORT**; цикл до **STATUS: APPROVED** — если user держит его или coder запущен главным агентом (`claude --agent`).
 
 ### Lead path (L2 coder)
 
 Coder только **IMPLEMENT_DONE**. Lead **не** стартует reviewer после каждого coder. Цикл lead → git-reviewer → coder — **только** при явном запросе ревью (`lead-manager.md`).
 
 ### git-reviewer checklist (internal)
+
+Сначала общий раздел «Что проверять» выше, затем:
 
 1. Run repo lint/format/typecheck from `package.json`.
 2. Every planned change present in the diff.
@@ -97,7 +118,7 @@ Reviewer **не** фиксит код и **не** resolve треды в этом
 ### Fix + resolve
 
 - **`resolved: false`**, diff-note, **нет** waiver-reply → surgical fix **строго** по первому review-note (не расширять scope)
-- **`glab mr note resolve 9 <prefix>`** — **только** после реального fix в коде для **этого** треда
+- **`glab mr note resolve <ID> <prefix>`** — **только** после реального fix в коде для **этого** треда
 - Copy/тексты: `git show origin/<source_branch>:<path>` — **не выдумывать**
 
 ### Отчёт coder (русский)

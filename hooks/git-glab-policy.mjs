@@ -1,23 +1,32 @@
-// PreToolUse(Bash): спрашиваем подтверждение перед мутирующими git/glab.
-// stdin: { tool_input: { command } } -> stdout: { hookSpecificOutput: { permissionDecision } }
+// PreToolUse(Bash|PowerShell): спрашиваем подтверждение перед мутирующими git/glab.
+// Проверяем всю строку команды, поэтому ловит и `git add . && git commit`, и `git -C <path> commit`.
 import { readFileSync } from 'node:fs';
 
-const input = JSON.parse(readFileSync(0, 'utf8'));
-const command = String(input?.tool_input?.command ?? '').trim();
+// Глобальные флаги git между `git` и подкомандой: `-C path`, `-c k=v`, `--no-pager`.
+const GIT_FLAGS = String.raw`(?:\s+-{1,2}[\w-]+(?:[=\s]\S+)?)*`;
+const GLAB = String.raw`\bglab(?:\.exe)?`;
 
 const rules = [
-  [/glab\s+mr\s+(create|merge|approve|note)\b/i, 'Команда меняет GitLab (glab mr create/merge/approve/note). Подтверди выполнение.'],
-  [/\bgit\s+(add|commit|push)\b/i, 'Команда меняет git (add/commit/push). Подтверди выполнение.'],
+  // note: любой подкоманд кроме `list` (create/resolve/reopen/delete и `note <id> -m`), чтобы не пропустить новые
+  [new RegExp(`${GLAB}\\s+mr\\s+(?:(?:create|merge|approve|update|close|reopen|rebase)\\b|note\\b(?!\\s+list\\b))`, 'i'),
+    'Команда меняет GitLab (glab mr create/merge/approve/update/close/reopen/rebase/note). Подтверди выполнение.'],
+  // glab api меняет данные при не-GET методе или при передаче полей (-f/-F/--field/--input)
+  [new RegExp(`${GLAB}\\s+api\\b.*(?:(?:-X|--method)[\\s=]*(?:POST|PUT|PATCH|DELETE)\\b|\\s(?:-f|-F|--field|--raw-field|--input)\\b)`, 'i'),
+    'Команда меняет GitLab через glab api (не-GET). Подтверди выполнение.'],
+  [new RegExp(`\\bgit(?:\\.exe)?${GIT_FLAGS}\\s+(?:add|commit|push)\\b`, 'i'),
+    'Команда меняет git (add/commit/push). Подтверди выполнение.'],
 ];
 
-const hit = rules.find(([re]) => re.test(command));
-if (hit) {
-  process.stdout.write(JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: 'PreToolUse',
-      permissionDecision: 'ask',
-      permissionDecisionReason: hit[1],
-    },
-  }));
+const ask = (reason) => process.stdout.write(JSON.stringify({
+  hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason },
+}));
+
+try {
+  const input = JSON.parse(readFileSync(0, 'utf8'));
+  const command = String(input?.tool_input?.command ?? '');
+  const hit = rules.find(([re]) => re.test(command));
+  if (hit) ask(hit[1]);
+} catch (err) {
+  // Fail closed: без разбора ввода не знаем, что за команда. Лучше лишний вопрос, чем молчаливый пропуск.
+  ask(`git-glab-policy: не удалось разобрать ввод хука (${err.message}). Подтверди выполнение.`);
 }
-process.exit(0);

@@ -10,6 +10,6 @@ PR/MR reviews in Russian with line numbers. MR comments only on diff lines.
 
 git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL.
 
-Hard gate: хук `hooks/git-glab-policy.mjs` (подключается через `~/.claude/settings.json`) спрашивает подтверждение перед git add/commit/push и glab mr create/merge/approve/note.
+Hard gate: хук `~/.claude/hooks/git-glab-policy.mjs` (подключён в `~/.claude/settings.json`) спрашивает подтверждение перед git add/commit/push и glab mr create/merge/approve/note.
 
 Global skills and subagents: `~/.claude/skills/`, `~/.claude/agents/` (junction на этот репозиторий).

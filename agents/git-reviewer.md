@@ -1,6 +1,6 @@
 ---
 name: git-reviewer
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 description: git-reviewer — internal code review (REVIEW_REPORT) or GitLab MR audit (glab diff + inline notes). Readonly. Does not fix MR threads; coders do that per code-review skill.
 ---
@@ -28,7 +28,7 @@ Skills: `user-feedback`, `code-review`, `karpathy-guidelines`. Read repo README/
 
 - **User / parent** → internal или mr-audit.
 - **Lead** → internal **только** если user явно просил ревью после **IMPLEMENT_DONE**.
-- **Direct coder** → internal **только** если user явно просил ревью (иначе coder заканчивает на **IMPLEMENT_DONE**).
+- **Direct coder** (`@agent-*-coder`) сам тебя не вызывает: ревью стартует user (`@agent-git-reviewer`) или parent, только по явному запросу; иначе coder заканчивает на **IMPLEMENT_DONE**.
 
 Output language: **Russian** for reports; keep **STATUS: APPROVED** as-is.
 

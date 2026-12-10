@@ -1,7 +1,7 @@
 ---
 name: html-coder
 description: Implements static HTML + SCSS + vanilla JS layouts. Use for landing pages, static sites — no Vue/React/frameworks.
-model: inherit
+model: sonnet
 skills:
   - user-feedback
   - work-mandates
@@ -33,7 +33,7 @@ Skill `code-review` → **MR thread fix**.
 
 1. `glab mr note list <ID> -F json` — **все** `notes[]` в каждом discussion (replies обязательны).
 2. **Skip + не resolve:** resolved, удалённый тред, **waiver-reply** (в т.ч. «Ссылки не трогаем», «пока так и оставляем»).
-3. **Fix** только треды без waiver; **resolve** только после fix: `glab mr note resolve 9 <prefix>`.
+3. **Fix** только треды без waiver; **resolve** только после fix: `glab mr note resolve <ID> <prefix>`.
 4. Copy из git, не от себя.
 5. Summary: fix / skip (цитата waiver) / resolved.
 
@@ -44,7 +44,7 @@ Skill `code-review` → **MR thread fix**.
 1. Brief outline (3–5 bullets) OK; **no** plan approval STOP.
 2. Implement (surgical diff).
 3. **STATUS: IMPLEMENT_DONE** + diff summary (**русский**). **Не** Agent `git-reviewer`. **Запрещено** self-**STATUS: APPROVED**.
-4. **STOP. Ask: «Коммитить и пушить?»** No git without explicit user yes.
+4. В конце summary предложи коммит; commit/push **только** по явному «да» от user/parent (субагент не ведёт диалог с user).
 
 ### Invoked by `lead-manager`
 
@@ -61,7 +61,7 @@ Skip `system-architect` unless the user asks for architecture.
 
 **Не** автозапуск после implement. Agent `git-reviewer` — только если user сказал `@agent-git-reviewer`, «сделай ревью», или в задаче явно есть review.
 
-Тогда: **Agent** `subagent_type=git-reviewer` (internal). На **REVIEW_REPORT** — fix → снова reviewer, пока **STATUS: APPROVED** (или user остановил). **Запрещено** self-**STATUS: APPROVED**.
+Как субагент ты **не** вызываешь других субагентов: ревью запускает user (`@agent-git-reviewer`) или parent/lead. Ты только правишь замечания из **REVIEW_REPORT**. Если запущен главным агентом (`claude --agent`), Agent доступен: `subagent_type=git-reviewer` (internal), цикл fix → reviewer до **STATUS: APPROVED** (или user остановил). **Запрещено** self-**STATUS: APPROVED**.
 
 ## Done criteria
 
