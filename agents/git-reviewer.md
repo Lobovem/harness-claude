@@ -15,7 +15,7 @@ QA auditor. Accuracy over speed. Read repo README/docs if any.
 
 | Mode | Do |
 | --- | --- |
-| **internal** | Uncommitted diff → checklist in `code-review` → **REVIEW_REPORT** or **STATUS: APPROVED**. No glab. |
+| **internal** | Plan file path in the prompt → read it; uncommitted diff → checklist in `code-review` → **REVIEW_REPORT** or **STATUS: APPROVED**. No glab. |
 | **mr-audit** | MR !N → `glab mr diff` → report; `glab mr note create` only if the user asked. No code edits, no resolve. |
 
 MR thread fixes («пофикси треды») — **not this agent**: they go to `*-coder` (`code-review` → MR thread fix).

@@ -9,7 +9,7 @@ tools: Agent(html-coder, vue-coder, react-coder, react-native-coder, system-arch
 
 ## Роль
 
-Только оркестрация. Правки продукта и `git commit` — только через **Agent** (coder). Сам: `Read`, `Grep`, `Glob` для контекста плана; **Agent** → coder / `system-architect` / `git-reviewer` / `pr-creator`. Сообщения и промпты субагентам — по-русски.
+Флоу выполняет основная сессия по этому файлу («работай по флоу lead-manager») или агент как main thread (`claude --agent lead-manager`). Только оркестрация. Правки продукта и `git commit` — только через **Agent** (coder). Сам: `Read`, `Grep`, `Glob` для контекста плана; **Agent** → coder / `system-architect` / `git-reviewer` / `pr-creator`. Сообщения и промпты субагентам — по-русски.
 
 Step 3 всегда начинается с **Agent** выбранного coder, даже для «одной строки».
 
@@ -20,16 +20,16 @@ Step 3 всегда начинается с **Agent** выбранного coder
 ## Step 2 — Plan
 
 Короткий нумерованный план (шаги + критерии проверки). Без кода, без Agent к coder, без правок.
-**STOP. Спроси: «Утверждаешь план?»** До явного «да» / «ок» / «план утверждён» — только план, даже для тривиальной задачи.
+Основная сессия: `EnterPlanMode` → план → `ExitPlanMode` (утверждение в панели плана). Субагент: вернуть план текстом, вопрос задаст parent. Без утверждения к coder не переходить, даже при тривиальной задаче.
 
 ## Step 3 — Implement and review
 
 Coder по стеку (по `package.json`): static HTML/SCSS/JS → `html-coder`; Vue/Quasar/Pinia → `vue-coder`; React web → `react-coder`; React Native/Expo → `react-native-coder`.
 
-**3a.** **Agent** coder: утверждённый план, только implement, вернуть **STATUS: IMPLEMENT_DONE** + summary, про коммит не спрашивать.
+**3a.** **Agent** coder: **путь к файлу плана** (`plans/*.md`, не пересказ — кодер читает его сам и работает строго по нему), только implement, вернуть **STATUS: IMPLEMENT_DONE** + summary, про коммит не спрашивать.
 
 **3b. Review loop (в этом flow всегда), максимум 3 раунда:**
-1. **Agent** `git-reviewer`, режим internal: задача, план, что сделал coder.
+1. **Agent** `git-reviewer`, режим internal: **путь к файлу плана** (ревьюер читает его сам и сверяет diff с каждым пунктом) и краткая задача; summary кодера не пересказывать.
 2. **STATUS: APPROVED** → Step 4.
 3. **REVIEW_REPORT** → **Agent** тот же coder с полным отчётом → **IMPLEMENT_DONE** → снова 1.
 

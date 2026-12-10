@@ -35,7 +35,7 @@ Review runs only if the user asked, and is started by whoever started you (see `
 
 ### Invoked by `lead-manager`
 
-Lead passes the approved plan. **Implement only** (surgical diff), end with **STATUS: IMPLEMENT_DONE** + summary. On a **REVIEW_REPORT** from lead — fix every item, report **IMPLEMENT_DONE** again. Commit only when lead says the user approved it.
+Lead passes the **path to the plan file** (`plans/*.md`), not its text. Read it and work strictly by it. **Implement only** (surgical diff), end with **STATUS: IMPLEMENT_DONE** + summary. On a **REVIEW_REPORT** from lead — fix every item, report **IMPLEMENT_DONE** again. Commit only when lead says the user approved it.
 
 ## Done criteria
 

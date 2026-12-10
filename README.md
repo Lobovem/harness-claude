@@ -50,6 +50,17 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 }
 ```
 
+Второй хук, `hooks/plan-context.mjs` (событие `SubagentStart`): если у сессии есть файл плана в `plans/` (имя оканчивается на id сессии), кодеры и `git-reviewer` получают в стартовом контексте путь к нему и указание прочитать. Блок для `settings.json`:
+
+```json
+"SubagentStart": [
+  {
+    "matcher": "html-coder|vue-coder|react-coder|react-native-coder|git-reviewer",
+    "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/plan-context.mjs\"", "timeout": 5 }]
+  }
+]
+```
+
 ## Агенты
 
 Вызов: словами в чате («вызови субагента vue-coder: …») или `@agent-<имя>` в терминале. `lead-manager` работает только главным агентом (`claude --agent lead-manager`). Кодеры и ревьюер других субагентов не запускают: цикл ревью ведёт `lead-manager` или основная сессия (см. `AGENTS.md`).
