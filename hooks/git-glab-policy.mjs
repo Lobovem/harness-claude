@@ -2,8 +2,9 @@
 // Проверяем всю строку команды, поэтому ловит и `git add . && git commit`, и `git -C <path> commit`.
 import { readFileSync } from 'node:fs';
 
-// Глобальные флаги git между `git` и подкомандой: `-C path`, `-c k=v`, `--no-pager`.
-const GIT_FLAGS = String.raw`(?:\s+-{1,2}[\w-]+(?:[=\s]\S+)?)*`;
+// Мутирующие подкоманды git. Между `git` и подкомандой допускаем любые аргументы в пределах одной команды
+// (`-C "путь с пробелом"`, `-c k="a b"`): лишний вопрос безопаснее пропуска.
+const GIT_MUTATING = String.raw`add|commit|push|merge|rebase|clean|reset\b[^|;&\n]*--hard|tag\b(?!\s+(?:-l|--list)\b)|branch\b[^|;&\n]*\s(?:-d|--delete)`;
 const GLAB = String.raw`\bglab(?:\.exe)?`;
 
 const rules = [
@@ -13,8 +14,8 @@ const rules = [
   // glab api меняет данные при не-GET методе или при передаче полей (-f/-F/--field/--input)
   [new RegExp(`${GLAB}\\s+api\\b.*(?:(?:-X|--method)[\\s=]*(?:POST|PUT|PATCH|DELETE)\\b|\\s(?:-f|-F|--field|--raw-field|--input)\\b)`, 'i'),
     'Команда меняет GitLab через glab api (не-GET). Подтверди выполнение.'],
-  [new RegExp(`\\bgit(?:\\.exe)?${GIT_FLAGS}\\s+(?:add|commit|push)\\b`, 'i'),
-    'Команда меняет git (add/commit/push). Подтверди выполнение.'],
+  [new RegExp(`\\bgit(?:\\.exe)?\\b[^|;&\\n]*?\\s(?:${GIT_MUTATING})\\b`, 'i'),
+    'Команда меняет git (add/commit/push/merge/rebase/clean/reset --hard/tag/branch -d). Подтверди выполнение.'],
 ];
 
 const ask = (reason) => process.stdout.write(JSON.stringify({

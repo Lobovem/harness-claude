@@ -1,0 +1,15 @@
+# Глобальные правила (user scope)
+
+Karpathy: state assumptions; ask if unclear. Minimum code; no speculative scope. Surgical diffs only. Multi-step tasks: brief plan + verify steps.
+
+Before coding: read this repo's README, docs, and `package.json` scripts. Do not assume conventions from other projects.
+
+Prefer npm unless the repo uses yarn/pnpm (lockfile). No `any`. Vue/Quasar repos: check VueUse and Quasar before custom helpers.
+
+PR/MR reviews in Russian with line numbers. MR comments only on diff lines.
+
+git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL.
+
+Review loop: in the `lead-manager` flow `git-reviewer` runs after every coder; when a coder is called directly — only on my explicit request. The loop coder → `git-reviewer` → fixes by the same coder → review is run by whoever started the coder (`lead-manager` or the main session), until `STATUS: APPROVED`, max 3 rounds. Coders and the reviewer do not start other subagents.
+
+Subagents report in Russian; do not translate markers `STATUS: IMPLEMENT_DONE`, `STATUS: APPROVED`, `REVIEW_REPORT`. A coder never approves itself.

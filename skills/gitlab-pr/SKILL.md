@@ -1,17 +1,13 @@
 ---
 name: gitlab-pr
-description: Create GitLab merge requests with glab, commit and push safely. Use when user asks for MR, commit, push, or glab commands.
+description: Create GitLab merge requests with glab (push + mr create). Use when user asks for MR, push, or glab commands. Commits are made by the coder, not here.
 ---
 
 # GitLab MR (glab)
 
-Read `user-feedback` skill first.
-
 ## Safety
 
-- `git add/commit/push` and `glab mr create` — only when user asks.
-- `glab mr approve` / `merge` — only with explicit ID/URL from user.
-- No auto-approve after creating MR.
+- `glab mr approve` / `merge` — only with explicit ID/URL from user. No auto-approve after creating MR.
 
 ## MR text
 
@@ -21,7 +17,7 @@ Read `user-feedback` skill first.
 
 ## Flow
 
-1. `git status`
+1. `git status` (the commit already exists — the coder makes it)
 2. `git push -u origin <branch>`
 3. `glab mr create --title "..." --description "..."`
 4. Return URL; wait.
@@ -30,8 +26,6 @@ Read `user-feedback` skill first.
 
 `glab mr approve <ID>` then merge per team flags; confirm ID if ambiguous.
 
-Commits: Conventional Commits in English unless repo says otherwise.
-
 ## Fix MR review threads
 
-**\*-coder** only — skill `code-review` → «MR thread fix» (`glab`, waiver, resolve). Not git-reviewer.
+`*-coder` only — skill `code-review` → «MR thread fix». Not git-reviewer.

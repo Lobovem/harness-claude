@@ -7,7 +7,7 @@ description: Guidelines for the Quasar Mobile Multi-Brand Architecture. Use when
 
 This project supports multiple "white-label" applications (Brand A, Brand B) from a single codebase.
 
-## 🏗️ Brand Configuration
+## Brand Configuration
 
 - **Location**: `src/brands/[brand_id]/`
 - **Core Files**:
@@ -15,12 +15,12 @@ This project supports multiple "white-label" applications (Brand A, Brand B) fro
   - `assets/`: Contains brand-specific logos and images.
 - **Global Resolver**: `src/brands/index.ts`. The `BRAND` environment variable dictates which brand is loaded.
 
-## 🎨 Styling & SCSS
+## Styling & SCSS
 
 - **Dynamic SCSS**: `src/css/quasar.variables.scss` is automatically generated based on the brand.
 - **Rule**: Never hardcode colors in Vue components if they differ by brand. Always use Quasar color variables (e.g., `text-primary`, `bg-secondary`) which map to the brand's palette.
 
-## 🧩 Vue Integration
+## Vue Integration
 
 Use the `useBrand` composable in Vue components to access brand data:
 
@@ -31,7 +31,7 @@ import { useBrand } from 'src/composables/useBrand'
 const { brandId, appName, logoUrl } = useBrand()
 ```
 
-## 📱 Mobile Assets (Icons & Splash)
+## Mobile Assets (Icons & Splash)
 
 To generate native mobile assets (AppIcon and SplashScreen) for a brand:
 
@@ -42,7 +42,7 @@ To generate native mobile assets (AppIcon and SplashScreen) for a brand:
    ```
    This automatically scales assets for iOS and Android and runs `npx cap sync`. Do not edit Xcode or Android Studio asset catalogs manually.
 
-## 🚀 Adding a New Brand
+## Adding a New Brand
 
 1. Create a new folder `src/brands/[new_brand]`.
 2. Copy an existing `config.ts` and update properties.

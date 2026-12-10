@@ -2,7 +2,7 @@
 
 Источник правды для глобальных скиллов и субагентов Claude. Git-репозиторий, одинаков на Windows и macOS.
 
-Что-то добавили в `skills/` или `agents/` — Claude видит сразу (папки `~/.claude/skills|agents` — ссылки на репозиторий).
+Что-то добавили в `skills/` или `agents/` — Claude видит после перезапуска сессии (папки `~/.claude/skills|agents` — ссылки на репозиторий).
 
 ## Подключение на новой машине (один раз)
 
@@ -12,10 +12,13 @@ Windows (cmd), путь к репозиторию свой:
 mklink /J "%USERPROFILE%\.claude\skills" "D:\Work\harness-claude\skills"
 mklink /J "%USERPROFILE%\.claude\agents" "D:\Work\harness-claude\agents"
 mklink /J "%USERPROFILE%\.claude\hooks" "D:\Work\harness-claude\hooks"
-mklink "%USERPROFILE%\.claude\CLAUDE.md" "D:\Work\harness-claude\CLAUDE.md"
 ```
 
-(`CLAUDE.md` как symlink требует Developer Mode; без него — копия: `copy /Y` после каждой правки.)
+Глобальный `~/.claude/CLAUDE.md` — файл из одной строки с импортом (путь свой), копировать и обновлять его не нужно:
+
+```
+@D:/Work/harness-claude/CLAUDE.md
+```
 
 macOS:
 
@@ -23,14 +26,14 @@ macOS:
 ln -s ~/Work/harness-claude/skills ~/.claude/skills
 ln -s ~/Work/harness-claude/agents ~/.claude/agents
 ln -s ~/Work/harness-claude/hooks ~/.claude/hooks
-ln -s ~/Work/harness-claude/CLAUDE.md ~/.claude/CLAUDE.md
+echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ```
 
 Если в `~/.claude` уже есть такая папка или файл — удалить перед ссылкой.
 
 ## Безопасность: хук (в `~/.claude/settings.json` на каждой машине)
 
-Скрипт `hooks/git-glab-policy.mjs` спрашивает подтверждение перед `git add/commit/push` и `glab mr create/merge/approve/note`. Добавить в `settings.json`, заменив `<HOME>` на свой домашний путь (`C:/Users/имя` или `/Users/имя`). Нужен `node` в PATH.
+Скрипт `hooks/git-glab-policy.mjs` спрашивает подтверждение перед `git add/commit/push/merge/rebase/clean/tag`, `git reset --hard`, `git branch -d`, `glab mr create/merge/approve/update/close/reopen/rebase/note` (кроме `note list`) и `glab api` с не-GET методом. Добавить в `settings.json`, заменив `<HOME>` на свой домашний путь (`C:/Users/имя` или `/Users/имя`). Нужен `node` в PATH.
 
 ```json
 {
@@ -47,11 +50,40 @@ ln -s ~/Work/harness-claude/CLAUDE.md ~/.claude/CLAUDE.md
 }
 ```
 
+## Агенты
+
+Вызов: словами в чате («вызови субагента vue-coder: …») или `@agent-<имя>` в терминале. `lead-manager` работает только главным агентом (`claude --agent lead-manager`). Кодеры и ревьюер других субагентов не запускают: цикл ревью ведёт `lead-manager` или основная сессия (см. `AGENTS.md`).
+
+| Агент | За что отвечает |
+| --- | --- |
+| `vue-coder`, `react-coder`, `react-native-coder`, `html-coder` | Реализация под свой стек, минимальный diff, итог `STATUS: IMPLEMENT_DONE`; правки по MR-тредам |
+| `git-reviewer` (Opus, только чтение) | Ревью: `internal` (незакоммиченный diff) и `mr-audit` (MR `!N`); отчёт `REVIEW_REPORT` или `STATUS: APPROVED` |
+| `pr-creator` | `git push` и `glab mr create` с русским описанием, только по просьбе (коммитит кодер) |
+| `system-architect` (только чтение) | План по архитектуре, брендам, Capacitor, перед крупными изменениями |
+| `lead-manager` | Оркестрация: план → утверждение → кодер → ревью (до 3 раундов) → «Коммитить?» → коммит кодером; push и MR через `pr-creator` по просьбе; сам код не пишет |
+
+## Скиллы
+
+| Скилл | Что делает |
+| --- | --- |
+| `karpathy-guidelines` | Общие принципы: простота, хирургические правки, критерии проверки |
+| `code-review` | Режимы ревью, общий чеклист, аудит MR, правила фикса MR-тредов |
+| `gitlab-pr` | Пуш и MR через `glab` |
+| `vue`, `vueuse` | Справочники по Vue и VueUse |
+| `skill-brand-architect`, `skill-capacitor-mobile` | Мультибренд и Capacitor для Quasar-проекта |
+| `find-skills` | Поиск и установка скиллов |
+
+## Флоу
+
+1. **Прямой кодер:** `*-coder` → правки → `IMPLEMENT_DONE` → предложение коммита; коммит по явному «да».
+2. **Через lead:** план → утверждение → кодер → ревью (до 3 раундов, правки возвращаются тому же кодеру) → «Коммитить?» → коммит кодером; push и MR → `pr-creator` по просьбе.
+3. **Ревью локального diff:** `git-reviewer` internal; при прямом вызове кодера — только по явной просьбе, цикл ведёт тот, кто запустил кодера.
+4. **Аудит MR:** `git-reviewer` mr-audit `!N` → отчёт; комментарии в GitLab только по просьбе.
+5. **Фикс MR-тредов:** `*-coder` + `code-review` (пропуск закрытых и с «не трогаем»).
+6. **Создание MR:** `pr-creator`.
+7. **Context7:** кодеры сначала смотрят локальные docs и скиллы, в Context7 идут сами при неясном API (лимит: один `resolve-library-id` и до двух `query-docs`); по просьбе лимит снимается.
+
 ## Что не в харнесе
 
 - Скиллы и плагины, поставленные кнопкой в окне приложения, лежат в хранилище приложения. Нужное — скопировать в `skills/`.
 - MCP: `~/.claude.json` у каждой машины свой (`claude mcp add --scope user ...`), проектные — `.mcp.json` в проекте.
-
-## Отличия от Cursor
-
-У агентов `model: sonnet|inherit`, `tools:` вместо `readonly`, `skills:` для предзагрузки; субагент вызывается инструментом **Agent** или `@agent-<имя>`; `lead-manager` как главный агент: `claude --agent lead-manager`.

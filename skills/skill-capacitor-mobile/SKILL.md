@@ -5,8 +5,6 @@ description: Best practices and guidelines for Vue 3 + Quasar + Capacitor mobile
 
 # Capacitor & Quasar Mobile Guidelines
 
-This skill provides best practices for developing hybrid mobile applications using Quasar (Vue 3) and Capacitor.
-
 ## Core Principles
 
 1. **Platform Checks**: Always check the platform before calling native plugins.
@@ -16,7 +14,7 @@ This skill provides best practices for developing hybrid mobile applications usi
      // Safe to call Capacitor plugins
    }
    ```
-2. **Safe Areas**: Use Quasar's CSS variables to respect iOS/Android safe areas. Avoid hardcoding padding for notches.
+2. **Safe Areas**: Use `env(safe-area-inset-*)` to respect iOS/Android safe areas. Avoid hardcoding padding for notches.
    ```scss
    .my-container {
      padding-top: env(safe-area-inset-top);
@@ -34,7 +32,7 @@ This skill provides best practices for developing hybrid mobile applications usi
 ### Keyboard
 
 - Use `@capacitor/keyboard`.
-- For iOS, avoid pushing the whole webview up unless explicitly desired (`Keyboard.setAccessoryBarVisible(false)` might be needed).
+- For iOS, avoid pushing the whole webview up unless explicitly desired.
 - Listen to keyboard lifecycle events to adjust UI, especially for fixed-bottom elements.
 
 ### Splash Screen
@@ -46,11 +44,6 @@ This skill provides best practices for developing hybrid mobile applications usi
   // inside App.vue onMounted
   await SplashScreen.hide()
   ```
-
-## Permissions
-
-- Before using device features (Camera, Geolocation), always check and request permissions via the respective Capacitor plugin.
-- Handle denial gracefully in the UI.
 
 ## Build and Sync
 

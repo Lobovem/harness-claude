@@ -5,13 +5,11 @@ description: Review playbook for git-reviewer — internal uncommitted diff (REV
 
 # Code review
 
-Read `user-feedback` skill first.
-
 ## Режимы (один субагент `git-reviewer`)
 
 | Режим              | Когда                      | Команда / prompt                                      |
 | ------------------ | -------------------------- | ----------------------------------------------------- |
-| **internal**       | Локальный diff — **только** по явному запросу | `@agent-git-reviewer`, «сделай ревью», Agent git-reviewer: «internal, uncommitted diff» |
+| **internal**       | Локальный diff: в flow `lead-manager` после каждого кодера, иначе по явной просьбе | Agent git-reviewer: «internal, uncommitted diff» / `@agent-git-reviewer` |
 | **mr-audit**       | Ревью чужого MR в GitLab (явный режим)        | Agent git-reviewer: «mr-audit MR !N» / `@agent-git-reviewer`                            |
 | **mr-fix-threads** | Пофиксить открытые треды (явный режим)        | **\*-coder**, не reviewer (см. ниже)                                             |
 
@@ -22,7 +20,7 @@ Reviewer **readonly** — не правит файлы репозитория.
 ## Что проверять (общее, для internal и mr-audit)
 
 1. **Правила репо**: если есть `.ai/review.md` или `AGENTS.md` — прочитать до ревью; они дополняют общие и приоритетнее.
-2. **Объём**: замечания только к изменённым строкам (окружающий код читать можно). Целевая ветка — через `git merge-base`, не «всегда develop»; diff трёхточечный: `git diff <target>...HEAD`. Чужие merge/bot-коммиты в диапазоне → спросить, что ревьюить.
+2. **Объём**: замечания только к изменённым строкам (окружающий код читать можно). internal: `git status --porcelain` + `git diff HEAD` + чтение untracked-файлов. Ревью ветки: целевая ветка через `git merge-base`, не «всегда develop», diff трёхточечный `git diff <target>...HEAD`; чужие merge/bot-коммиты в диапазоне → спросить, что ревьюить. mr-audit: `glab mr diff`.
 3. **Проверять, а не предполагать**: «не используется» / «дубль» — сначала `grep`.
 4. **Приоритеты**: Блокер / Важно / Мелочь, мелочи одним блоком. В mr-audit: Блокер+Важно → «Критические», Мелочь → «Стиль», идеи → «Предложения».
 5. **Что искать**:
@@ -40,28 +38,17 @@ Reviewer **readonly** — не правит файлы репозитория.
 
 ## Internal (uncommitted diff)
 
-**Кто вызывает reviewer** — см. `user-feedback` → **Lead-manager / review**. Default после coder: **без** review. Цикл coder↔reviewer до **STATUS: APPROVED** — **не** обязательный default.
-
-### Direct coder (L1)
-
-После implement → **STATUS: IMPLEMENT_DONE** / готово. **Не** авто-Agent `git-reviewer`. **Запрещено** self-**STATUS: APPROVED**.
-
-`git-reviewer` — только если user явно просил ревью (`@agent-git-reviewer`, «сделай ревью»). Субагент-coder сам его не запускает (субагент не вызывает субагентов): ревью стартует user или parent. Coder только правит замечания из **REVIEW_REPORT**; цикл до **STATUS: APPROVED** — если user держит его или coder запущен главным агентом (`claude --agent`).
-
-### Lead path (L2 coder)
-
-Coder только **IMPLEMENT_DONE**. Lead **не** стартует reviewer после каждого coder. Цикл lead → git-reviewer → coder — **только** при явном запросе ревью (`lead-manager.md`).
+Кто запускает reviewer и как идёт цикл до **STATUS: APPROVED** — см. `AGENTS.md`. Файлы не правишь: только отчёт.
 
 ### git-reviewer checklist (internal)
 
 Сначала общий раздел «Что проверять» выше, затем:
 
-1. Run repo lint/format/typecheck from `package.json`.
+1. Repo `lint` / `typecheck` / `test` from `package.json` — **без** `--fix`; `format` только в режиме check (`--check`), иначе пропустить: ревьюер файлы не меняет.
 2. Every planned change present in the diff.
-3. Match **this repo’s** conventions (README, docs, `CLAUDE.md`).
-4. Karpathy: surgical, minimal scope.
+3. Match **this repo’s** conventions (README, docs).
+4. Surgical, minimal scope.
 5. **REVIEW_REPORT** (пункты **на русском**, path + строка) or **STATUS: APPROVED**.
-6. Summary — **русский** (`user-feedback` → Subagents).
 
 **Без** `glab` в режиме internal.
 
