@@ -6,6 +6,8 @@ Before coding: read this repo's README, docs, and `package.json` scripts. Do not
 
 Prefer npm unless the repo uses yarn/pnpm (lockfile). No `any`. Vue/Quasar repos: check VueUse and Quasar before custom helpers.
 
+ESLint, Prettier (`--check`) and types for changed files are checked by the `quality-check` hook (`hooks/quality-check.mjs`): do not rerun them after every edit. Run build, tests and the full pre-commit/MR checks yourself; if the hook is missing from `settings.json`, run the checks yourself.
+
 PR/MR reviews in Russian with line numbers. MR comments only on diff lines.
 
 git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL.

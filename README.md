@@ -61,6 +61,28 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ]
 ```
 
+Третий хук, `hooks/quality-check.mjs`: проверки без правки файлов. После `Edit|Write` запускает `prettier --check` и `eslint` по изменённому файлу, в конце хода главного агента (`Stop`) и кодера (`SubagentStop`) `vue-tsc --noEmit` (или `tsc`; для Vite-шаблона с `references` по каждому tsconfig), если в `git status` есть изменённые `.ts`/`.tsx`/`.vue`. Ошибки идут в stderr с кодом 2, и Claude их исправляет; чистый результат ничего не выводит. Проекты без `package.json` или без нужной утилиты в `node_modules/.bin` хук пропускает. Блок для `settings.json`:
+
+```json
+"PostToolUse": [
+  {
+    "matcher": "Edit|Write",
+    "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/quality-check.mjs\"", "timeout": 60 }]
+  }
+],
+"Stop": [
+  {
+    "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/quality-check.mjs\"", "timeout": 120 }]
+  }
+],
+"SubagentStop": [
+  {
+    "matcher": "html-coder|vue-coder|react-coder|react-native-coder",
+    "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/quality-check.mjs\"", "timeout": 120 }]
+  }
+]
+```
+
 ## Агенты
 
 Вызов: словами в чате («вызови субагента vue-coder: …») или `@agent-<имя>` в терминале. `lead-manager` работает только главным агентом (`claude --agent lead-manager`). Кодеры и ревьюер других субагентов не запускают: цикл ревью ведёт `lead-manager` или основная сессия (см. `AGENTS.md`).
