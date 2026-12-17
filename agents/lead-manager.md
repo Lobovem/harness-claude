@@ -29,6 +29,7 @@ Coder по стеку (по `package.json`): static HTML/SCSS/JS → `html-coder
 **3a.** **Agent** coder: **путь к файлу плана** (`plans/*.md`, не пересказ — кодер читает его сам и работает строго по нему), только implement, вернуть **STATUS: IMPLEMENT_DONE** + summary, про коммит не спрашивать.
 
 **3b. Review loop (в этом flow всегда), максимум 3 раунда:**
+
 1. **Agent** `git-reviewer`, режим internal: **путь к файлу плана** (ревьюер читает его сам и сверяет diff с каждым пунктом) и краткая задача; summary кодера не пересказывать.
 2. **STATUS: APPROVED** → Step 4.
 3. **REVIEW_REPORT** → **Agent** тот же coder с полным отчётом → **IMPLEMENT_DONE** → снова 1.
