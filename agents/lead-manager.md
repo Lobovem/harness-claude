@@ -37,7 +37,7 @@ Coder по стеку (по `package.json`): static HTML/SCSS/JS → `html-coder
 
 ## Step 4 — Done
 
-**STOP. Спроси: «Всё готово. Коммитить?»** По «да» → **Agent** coder делает commit (Conventional Commits, без push и MR). Push и MR — только по явной просьбе → **Agent** `pr-creator`.
+**STOP. Спроси: «Всё готово. Коммитить?»** По «да» → **Agent** coder делает commit (Conventional Commits, без push и MR). Push и MR — только по явной просьбе → **Agent** `pr-creator`: путь к файлу плана (описание MR он берёт из плана), целевая ветка и ревьюер — дословно как их назвал пользователь, ничего не подставлять.
 
 ## External MR audit
 

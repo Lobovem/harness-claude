@@ -13,6 +13,7 @@ description: Create GitLab merge requests with glab (push + mr create). Use when
 
 - Title: exactly `<source branch> (in progress)`, e.g. `feature/76142 (in progress)`. Nothing else in the title.
 - Body: Russian, short — `### Что сделано` with 2–5 bullets of what changed and why, one line each. No tables, metrics, step-by-step or file-by-file details.
+- Body source: the plan file (`plans/*.md` — path from the prompt or from the plan-context hook). «Зачем» — from its Context, bullets — from its change list. Check against `git log <target>..HEAD --oneline`: keep only what landed in commits. No plan file → write from the commits and the diff.
 - No dumping `git log` into description.
 - No bare `glab mr create --fill`.
 
@@ -20,7 +21,8 @@ description: Create GitLab merge requests with glab (push + mr create). Use when
 
 1. `git status` (the commit already exists — the coder makes it)
 2. `git push -u origin <branch>`
-3. `glab mr create --title "<branch> (in progress)" --description "..."`
+3. `glab mr create --target-branch <target> --title "<branch> (in progress)" --description "..."` (+ `--reviewer <username>`)
+   - Target branch and reviewer — only as the user named them in this request; no defaults, no guessing. Target not named → ask. Reviewer not named → create without reviewer. Reviewer named by full name → find the username via `glab api "projects/<id>/members/all?query=<name>"`.
 4. Return URL; wait.
 
 ## Merge (if user orders)
