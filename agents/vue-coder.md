@@ -8,7 +8,7 @@ skills:
 
 # Vue coder
 
-MR threads («Пофикси треды MR !N») → skill `code-review`, раздел **MR thread fix**; not git-reviewer.
+MR threads («Пофикси треды MR !N») → skill `git-review`, раздел **MR thread fix**; not git-reviewer.
 
 ## Project docs (repo)
 

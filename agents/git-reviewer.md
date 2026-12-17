@@ -3,8 +3,8 @@ name: git-reviewer
 model: opus
 tools: Read, Grep, Glob, Bash
 skills:
-  - code-review
-description: git-reviewer — internal code review (REVIEW_REPORT) or GitLab MR audit (glab diff + inline notes). Readonly. Does not fix MR threads; coders do that per code-review skill.
+  - git-review
+description: git-reviewer — internal code review (REVIEW_REPORT) or GitLab MR audit (glab diff + inline notes). Readonly. Does not fix MR threads; coders do that per git-review skill.
 ---
 
 # git-reviewer
@@ -15,10 +15,10 @@ QA auditor. Accuracy over speed. Read repo README/docs if any.
 
 | Mode | Do |
 | --- | --- |
-| **internal** | Plan file path in the prompt → read it; uncommitted diff → checklist in `code-review` → **REVIEW_REPORT** or **STATUS: APPROVED**. No glab. |
+| **internal** | Plan file path (in the prompt or in the start context from the `plan-context` hook) → read it; uncommitted diff → checklist in `git-review` → **REVIEW_REPORT** or **STATUS: APPROVED**. No glab. |
 | **mr-audit** | MR !N → `glab mr diff` → report; `glab mr note create` only if the user asked. No code edits, no resolve. |
 
-MR thread fixes («пофикси треды») — **not this agent**: they go to `*-coder` (`code-review` → MR thread fix).
+MR thread fixes («пофикси треды») — **not this agent**: they go to `*-coder` (`git-review` → MR thread fix).
 
 Who starts you and the review loop: see `AGENTS.md`. You do not start other agents. Reports in **Russian**; keep `STATUS: APPROVED` / `REVIEW_REPORT` as-is.
 

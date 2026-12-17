@@ -1,5 +1,5 @@
 ---
-name: code-review
+name: git-review
 description: Review playbook for git-reviewer — internal uncommitted diff (REVIEW_REPORT) and external GitLab MR audit. MR thread fixes are done by coders (see MR thread fix section). Use when reviewing code or MRs.
 ---
 
@@ -45,7 +45,7 @@ Reviewer **readonly** — не правит файлы репозитория.
 Сначала общий раздел «Что проверять» выше, затем:
 
 1. Repo `lint` / `typecheck` / `test` from `package.json` — **без** `--fix`; `format` только в режиме check (`--check`), иначе пропустить: ревьюер файлы не меняет.
-2. Every point of the plan file (path in the prompt, if given) is present in the diff; nothing outside the plan.
+2. Every point of the plan file (path in the prompt or in the start context from the `plan-context` hook, if given) is present in the diff; nothing outside the plan.
 3. Match **this repo’s** conventions (README, docs).
 4. Surgical, minimal scope.
 5. **REVIEW_REPORT** (пункты **на русском**, path + строка) or **STATUS: APPROVED**.

@@ -28,4 +28,4 @@ description: Create GitLab merge requests with glab (push + mr create). Use when
 
 ## Fix MR review threads
 
-`*-coder` only — skill `code-review` → «MR thread fix». Not git-reviewer.
+`*-coder` only — skill `git-review` → «MR thread fix». Not git-reviewer.

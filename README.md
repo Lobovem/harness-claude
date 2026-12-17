@@ -61,6 +61,15 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ]
 ```
 
+Парный хук, `hooks/require-plan.mjs` (`PreToolUse` на `Agent`): не даёт запустить `vue-coder`/`react-coder`/`html-coder`/`react-native-coder`, пока у сессии нет файла плана, то есть пока план не утверждён через `ExitPlanMode`. Причина отказа уходит Claude, и он идёт в plan mode. Поиск файла общий с `plan-context.mjs` (`hooks/find-plan.mjs`). Добавить вторым элементом в `"PreToolUse"`:
+
+```json
+{
+  "matcher": "Agent|Task",
+  "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/require-plan.mjs\"", "timeout": 5 }]
+}
+```
+
 Третий хук, `hooks/quality-check.mjs`: проверки без правки файлов. После `Edit|Write` запускает `prettier --check` и `eslint` по изменённому файлу, в конце хода главного агента (`Stop`) и кодера (`SubagentStop`) `vue-tsc --noEmit` (или `tsc`; для Vite-шаблона с `references` по каждому tsconfig), если в `git status` есть изменённые `.ts`/`.tsx`/`.vue`. Ошибки идут в stderr с кодом 2, и Claude их исправляет; чистый результат ничего не выводит. Проекты без `package.json` или без нужной утилиты в `node_modules/.bin` хук пропускает. Блок для `settings.json`:
 
 ```json
@@ -100,7 +109,7 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 | Скилл | Что делает |
 | --- | --- |
 | `karpathy-guidelines` | Общие принципы: простота, хирургические правки, критерии проверки |
-| `code-review` | Режимы ревью, общий чеклист, аудит MR, правила фикса MR-тредов |
+| `git-review` | Режимы ревью, общий чеклист, аудит MR, правила фикса MR-тредов |
 | `gitlab-pr` | Пуш и MR через `glab` |
 | `vue`, `vueuse` | Справочники по Vue и VueUse |
 | `skill-brand-architect`, `skill-capacitor-mobile` | Мультибренд и Capacitor для Quasar-проекта |
@@ -112,7 +121,7 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 2. **Через lead:** план → утверждение → кодер → ревью (до 3 раундов, правки возвращаются тому же кодеру) → «Коммитить?» → коммит кодером; push и MR → `pr-creator` по просьбе.
 3. **Ревью локального diff:** `git-reviewer` internal; при прямом вызове кодера — только по явной просьбе, цикл ведёт тот, кто запустил кодера.
 4. **Аудит MR:** `git-reviewer` mr-audit `!N` → отчёт; комментарии в GitLab только по просьбе.
-5. **Фикс MR-тредов:** `*-coder` + `code-review` (пропуск закрытых и с «не трогаем»).
+5. **Фикс MR-тредов:** `*-coder` + `git-review` (пропуск закрытых и с «не трогаем»).
 6. **Создание MR:** `pr-creator`.
 7. **Context7:** кодеры сначала смотрят локальные docs и скиллы, в Context7 идут сами при неясном API (лимит: один `resolve-library-id` и до двух `query-docs`); по просьбе лимит снимается.
 
