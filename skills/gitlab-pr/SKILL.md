@@ -11,7 +11,8 @@ description: Create GitLab merge requests with glab (push + mr create). Use when
 
 ## MR text
 
-- Title: English. Body: Russian (`### Задача`, `### Изменения`).
+- Title: exactly `<source branch> (in progress)`, e.g. `feature/76142 (in progress)`. Nothing else in the title.
+- Body: Russian, short — `### Что сделано` with 2–5 bullets of what changed and why, one line each. No tables, metrics, step-by-step or file-by-file details.
 - No dumping `git log` into description.
 - No bare `glab mr create --fill`.
 
@@ -19,7 +20,7 @@ description: Create GitLab merge requests with glab (push + mr create). Use when
 
 1. `git status` (the commit already exists — the coder makes it)
 2. `git push -u origin <branch>`
-3. `glab mr create --title "..." --description "..."`
+3. `glab mr create --title "<branch> (in progress)" --description "..."`
 4. Return URL; wait.
 
 ## Merge (if user orders)
