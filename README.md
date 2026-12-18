@@ -61,6 +61,15 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ]
 ```
 
+Хук `hooks/brief-context.mjs` (`SubagentStart`, matcher `planner`): субагент `planner` (Opus, только чтение) получает путь к plan-файлу сессии, где основная сессия записала бриф после grilling, и возвращает текст плана. Основная сессия перезаписывает plan-файл планом и вызывает `ExitPlanMode`. Подключается для крупных задач, чтобы не переключать модель в основной сессии (смена модели сбрасывает кэш). Блок для `settings.json`, вторым элементом в `"SubagentStart"`:
+
+```json
+{
+  "matcher": "planner",
+  "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/brief-context.mjs\"", "timeout": 5 }]
+}
+```
+
 Парный хук, `hooks/require-plan.mjs` (`PreToolUse` на `Agent`): не даёт запустить `vue-coder`/`react-coder`/`html-coder`/`react-native-coder`, пока у сессии нет файла плана, то есть пока план не утверждён через `ExitPlanMode`. Причина отказа уходит Claude, и он идёт в plan mode. Поиск файла общий с `plan-context.mjs` (`hooks/find-plan.mjs`). Добавить вторым элементом в `"PreToolUse"`:
 
 ```json
