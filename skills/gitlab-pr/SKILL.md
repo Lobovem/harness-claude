@@ -20,7 +20,7 @@ Everything below applies to both; only the commands differ.
 
 ## MR text
 
-- Title: exactly `<source branch> (in progress)`, e.g. `feature/76142 (in progress)`. Nothing else in the title.
+- Title: exactly `<source branch> (in progress)`, e.g. `feature/76142 (in progress)`. Nothing else in the title. It stays `(in progress)` after new pushes and review fixes; change it to `<source branch> (done)` only when the user says the MR is done (`glab mr update <ID> --title "..."` / `gh pr edit <ID> --title "..."`).
 - Body: Russian, short — `### Что сделано` with 2–5 bullets of what changed and why, one line each. No tables, metrics, step-by-step or file-by-file details.
 - Body source: the plan file (`plans/*.md` — path from the prompt or from the plan-context hook). «Зачем» — from its Context, bullets — from its change list. Check against `git log <target>..HEAD --oneline`: keep only what landed in commits. No plan file → write from the commits and the diff.
 - No dumping `git log` into description.
@@ -34,7 +34,16 @@ Everything below applies to both; only the commands differ.
    - GitLab: `glab mr create --target-branch <target> --title "<branch> (in progress)" --description "..."`
    - GitHub: `gh pr create --base <target> --head <branch> --title "<branch> (in progress)" --body "..."`
    - Target branch and reviewer — only as the user named them in this request; no defaults, no guessing. Target not named → ask. Reviewer not named → create without reviewer. Reviewer named by full name → GitLab: find the username via `glab api "projects/<id>/members/all?query=<name>"`; GitHub: ask for the username.
-4. Return URL; wait.
+4. AI review comment — see below.
+5. Return URL; wait.
+
+## AI review comment
+
+Command: `glab mr note create <ID> --resolvable=false -m "@ai-dzencode выполни ревью"` (exact text; an ordinary comment, not a thread that can block the merge).
+
+- Work project (`origin` host is `git.dzencode.com`): post it once right after creating the MR, without asking in chat. Not again after later pushes, unless the user asks.
+- Any other host (personal project): never on your own. Only when the user asks («напиши коммент, выполни ревью»), same text; GitHub: `gh pr comment <ID> --body "@ai-dzencode выполни ревью"`.
+- User asks for it on an existing MR → post it there; MR not named → the open MR of the current branch.
 
 ## Merge (if user orders)
 

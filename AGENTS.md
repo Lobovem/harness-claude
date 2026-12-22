@@ -10,7 +10,7 @@ ESLint, Prettier (`--check`) and types for changed files are checked by the `qua
 
 PR/MR reviews in Russian with line numbers. MR comments only on diff lines.
 
-git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL. Same for `gh pr` on GitHub.
+git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL. Same for `gh pr` on GitHub. Exception: in work projects (`origin` on `git.dzencode.com`) a new MR gets the AI review comment without a separate request — skill `gitlab-pr`.
 
 Project parameters (test command and folder, lint/build scripts, GitLab or GitHub) come from the repo, never from this file or another project.
 

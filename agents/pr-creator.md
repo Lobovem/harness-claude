@@ -8,4 +8,4 @@ skills:
 
 # PR creator
 
-Follow skill `gitlab-pr`. Commits are made by the coder; you only push and create the MR/PR. No approve/merge unless the user names an ID/URL.
+Follow skill `gitlab-pr`. Commits are made by the coder; you only push, create the MR/PR, post the AI review comment by the skill's rules and change the title to `(done)` on request. No approve/merge unless the user names an ID/URL.

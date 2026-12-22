@@ -120,7 +120,7 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 | `vue-coder`, `react-coder`, `react-native-coder`, `html-coder` | Реализация под свой стек, минимальный diff, итог `STATUS: IMPLEMENT_DONE`; правки по MR-тредам |
 | `tester` | До кода пишет падающие тесты по критериям `[тест]` из плана, для бага — тест, который его воспроизводит; код продукта не трогает. Итог `STATUS: TESTS_RED` или `TESTS_BLOCKED` |
 | `git-reviewer` (Opus, только чтение) | Ревью: `internal` (незакоммиченный diff) и `mr-audit` (MR `!N`); отчёт `REVIEW_REPORT` или `STATUS: APPROVED` |
-| `pr-creator` | `git push` и `glab mr create` или `gh pr create` (по `git remote`) с русским описанием, только по просьбе (коммитит кодер) |
+| `pr-creator` | `git push` и `glab mr create` или `gh pr create` (по `git remote`) с русским описанием, только по просьбе (коммитит кодер). Название `<ветка> (in progress)`, `(done)` — по просьбе. В рабочих проектах (`git.dzencode.com`) сразу пишет в MR `@ai-dzencode выполни ревью`, в остальных — только по просьбе |
 | `system-architect` (только чтение) | План по архитектуре, брендам, Capacitor, перед крупными изменениями |
 | `lead-manager` | Оркестрация: план с критериями приёмки → утверждение → `tester` → кодер → ревью (до 3 раундов) → «Коммитить?» → коммит кодером; push и MR через `pr-creator` по просьбе; сам код не пишет |
 
