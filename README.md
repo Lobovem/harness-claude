@@ -33,7 +33,7 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 
 ## Безопасность: хук (в `~/.claude/settings.json` на каждой машине)
 
-Скрипт `hooks/git-glab-policy.mjs` спрашивает подтверждение перед `git add/commit/push/merge/rebase/clean/tag`, `git reset --hard`, `git branch -d`, `glab mr create/merge/approve/update/close/reopen/rebase/note` (кроме `note list`) и `glab api` с не-GET методом. Добавить в `settings.json`, заменив `<HOME>` на свой домашний путь (`C:/Users/имя` или `/Users/имя`). Нужен `node` в PATH.
+Скрипт `hooks/git-glab-policy.mjs` спрашивает подтверждение перед `git add/commit/push/merge/rebase/clean/tag`, `git reset --hard`, `git branch -d`, `glab mr create/merge/approve/update/close/reopen/rebase/note` (кроме `note list`), `gh pr create/merge/review/comment/edit/close/reopen/ready/update-branch`, `glab api`/`gh api` с не-GET методом. Также спрашивает перед потерей незакоммиченного (`git restore`, `git checkout` файлов, `git stash drop/clear`, `git switch -f/--discard-changes`), рекурсивным удалением и обращением к `.env` (кроме `.env.example`). Видит только текст команды: git внутри запущенного скрипта не заметит. Тест: `node --test hooks/git-glab-policy.test.mjs`. Добавить в `settings.json`, заменив `<HOME>` на свой домашний путь (`C:/Users/имя` или `/Users/имя`). Нужен `node` в PATH.
 
 ```json
 {
@@ -50,12 +50,20 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 }
 ```
 
-Второй хук, `hooks/plan-context.mjs` (событие `SubagentStart`): если у сессии есть файл плана в `plans/` (имя оканчивается на id сессии), кодеры и `git-reviewer` получают в стартовом контексте путь к нему и указание прочитать. Блок для `settings.json`:
+Инструмент `Read` хук не видит, поэтому чтение `.env` через него закрывают правила в том же `settings.json` (тоже с вопросом):
+
+```json
+"permissions": {
+  "ask": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.*.local)", "Read(**/.env.production)"]
+}
+```
+
+Второй хук, `hooks/plan-context.mjs` (событие `SubagentStart`): если у сессии есть файл плана в `plans/` (имя оканчивается на id сессии), кодеры, `tester` и `git-reviewer` получают в стартовом контексте путь к нему и указание прочитать. Блок для `settings.json`:
 
 ```json
 "SubagentStart": [
   {
-    "matcher": "html-coder|vue-coder|react-coder|react-native-coder|git-reviewer",
+    "matcher": "html-coder|vue-coder|react-coder|react-native-coder|git-reviewer|tester",
     "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/plan-context.mjs\"", "timeout": 5 }]
   }
 ]
@@ -70,7 +78,7 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 }
 ```
 
-Парный хук, `hooks/require-plan.mjs` (`PreToolUse` на `Agent`): не даёт запустить `vue-coder`/`react-coder`/`html-coder`/`react-native-coder`, пока у сессии нет файла плана, то есть пока план не утверждён через `ExitPlanMode`. Причина отказа уходит Claude, и он идёт в plan mode. Поиск файла общий с `plan-context.mjs` (`hooks/find-plan.mjs`). Добавить вторым элементом в `"PreToolUse"`:
+Парный хук, `hooks/require-plan.mjs` (`PreToolUse` на `Agent`): не даёт запустить `tester` и `vue-coder`/`react-coder`/`html-coder`/`react-native-coder`, пока у сессии нет файла плана, то есть пока план не утверждён через `ExitPlanMode`. Причина отказа уходит Claude, и он идёт в plan mode. Поиск файла общий с `plan-context.mjs` (`hooks/find-plan.mjs`). Добавить вторым элементом в `"PreToolUse"`:
 
 ```json
 {
@@ -101,17 +109,20 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ]
 ```
 
+`tester` в `SubagentStop` не добавлять: его тесты написаны до кода, и проверка типов на них законно падает.
+
 ## Агенты
 
-Вызов: словами в чате («вызови субагента vue-coder: …») или `@agent-<имя>` в терминале. `lead-manager` работает только главным агентом (`claude --agent lead-manager`). Кодеры и ревьюер других субагентов не запускают: цикл ревью ведёт `lead-manager` или основная сессия (см. `AGENTS.md`).
+Вызов: словами в чате («вызови субагента vue-coder: …») или `@agent-<имя>` в терминале. `lead-manager` работает только главным агентом (`claude --agent lead-manager`). Кодеры, `tester` и ревьюер других субагентов не запускают: цикл ревью ведёт `lead-manager` или основная сессия (см. `AGENTS.md`).
 
 | Агент | За что отвечает |
 | --- | --- |
 | `vue-coder`, `react-coder`, `react-native-coder`, `html-coder` | Реализация под свой стек, минимальный diff, итог `STATUS: IMPLEMENT_DONE`; правки по MR-тредам |
+| `tester` | До кода пишет падающие тесты по критериям `[тест]` из плана, для бага — тест, который его воспроизводит; код продукта не трогает. Итог `STATUS: TESTS_RED` или `TESTS_BLOCKED` |
 | `git-reviewer` (Opus, только чтение) | Ревью: `internal` (незакоммиченный diff) и `mr-audit` (MR `!N`); отчёт `REVIEW_REPORT` или `STATUS: APPROVED` |
-| `pr-creator` | `git push` и `glab mr create` с русским описанием, только по просьбе (коммитит кодер) |
+| `pr-creator` | `git push` и `glab mr create` или `gh pr create` (по `git remote`) с русским описанием, только по просьбе (коммитит кодер) |
 | `system-architect` (только чтение) | План по архитектуре, брендам, Capacitor, перед крупными изменениями |
-| `lead-manager` | Оркестрация: план → утверждение → кодер → ревью (до 3 раундов) → «Коммитить?» → коммит кодером; push и MR через `pr-creator` по просьбе; сам код не пишет |
+| `lead-manager` | Оркестрация: план с критериями приёмки → утверждение → `tester` → кодер → ревью (до 3 раундов) → «Коммитить?» → коммит кодером; push и MR через `pr-creator` по просьбе; сам код не пишет |
 
 ## Скиллы
 
@@ -119,7 +130,7 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 | --- | --- |
 | `karpathy-guidelines` | Общие принципы: простота, хирургические правки, критерии проверки |
 | `git-review` | Режимы ревью, общий чеклист, аудит MR, правила фикса MR-тредов |
-| `gitlab-pr` | Пуш и MR через `glab` |
+| `gitlab-pr` | Пуш и MR через `glab` или PR через `gh` |
 | `vue`, `vueuse` | Справочники по Vue и VueUse |
 | `skill-brand-architect`, `skill-capacitor-mobile` | Мультибренд и Capacitor для Quasar-проекта |
 | `find-skills` | Поиск и установка скиллов |
@@ -127,11 +138,11 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ## Флоу
 
 1. **Прямой кодер:** `*-coder` → правки → `IMPLEMENT_DONE` → предложение коммита; коммит по явному «да».
-2. **Через lead:** план → утверждение → кодер → ревью (до 3 раундов, правки возвращаются тому же кодеру) → «Коммитить?» → коммит кодером; push и MR → `pr-creator` по просьбе.
+2. **Через lead:** план с критериями приёмки → утверждение → `tester` (если есть критерии `[тест]`) → кодер → ревью (до 3 раундов, правки возвращаются тому же кодеру) → «Коммитить?» → коммит кодером; push и MR → `pr-creator` по просьбе.
 3. **Ревью локального diff:** `git-reviewer` internal; при прямом вызове кодера — только по явной просьбе, цикл ведёт тот, кто запустил кодера.
 4. **Аудит MR:** `git-reviewer` mr-audit `!N` → отчёт; комментарии в GitLab только по просьбе.
 5. **Фикс MR-тредов:** `*-coder` + `git-review` (пропуск закрытых и с «не трогаем»).
-6. **Создание MR:** `pr-creator`.
+6. **Создание MR или PR:** `pr-creator`, GitLab или GitHub по `git remote`.
 7. **Context7:** кодеры сначала смотрят локальные docs и скиллы, в Context7 идут сами при неясном API (лимит: один `resolve-library-id` и до двух `query-docs`); по просьбе лимит снимается.
 
 ## Что не в харнесе

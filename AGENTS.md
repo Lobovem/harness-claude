@@ -10,8 +10,12 @@ ESLint, Prettier (`--check`) and types for changed files are checked by the `qua
 
 PR/MR reviews in Russian with line numbers. MR comments only on diff lines.
 
-git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL.
+git commit, push, glab mr create/merge/approve/note — only when I ask; glab approve/merge — only with explicit MR ID/URL. Same for `gh pr` on GitHub.
 
-Review loop: in the `lead-manager` flow `git-reviewer` runs after every coder; when a coder is called directly — only on my explicit request. The loop coder → `git-reviewer` → fixes by the same coder → review is run by whoever started the coder (`lead-manager` or the main session), until `STATUS: APPROVED`, max 3 rounds. Coders and the reviewer do not start other subagents.
+Project parameters (test command and folder, lint/build scripts, GitLab or GitHub) come from the repo, never from this file or another project.
 
-Subagents report in Russian; do not translate markers `STATUS: IMPLEMENT_DONE`, `STATUS: APPROVED`, `REVIEW_REPORT`. A coder never approves itself.
+Tests first: plans list acceptance criteria marked `[тест]` or `[вручную]`. In the `lead-manager` flow `tester` writes failing tests for `[тест]` before the coder; when a coder is called directly — only on my explicit request. Coders make these tests pass and never edit, skip or delete them; a test that looks wrong is reported, not changed.
+
+Review loop: in the `lead-manager` flow `git-reviewer` runs after every coder; when a coder is called directly — only on my explicit request. The loop coder → `git-reviewer` → fixes by the same coder → review is run by whoever started the coder (`lead-manager` or the main session), until `STATUS: APPROVED`, max 3 rounds. Coders, `tester` and the reviewer do not start other subagents.
+
+Subagents report in Russian; do not translate markers `STATUS: TESTS_RED`, `STATUS: TESTS_BLOCKED`, `STATUS: IMPLEMENT_DONE`, `STATUS: APPROVED`, `REVIEW_REPORT`. A coder never approves itself.
