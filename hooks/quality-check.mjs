@@ -31,7 +31,9 @@ function findRoot(from) {
 function run(root, tool, args) {
   const bin = join(root, 'node_modules', '.bin', tool + (process.platform === 'win32' ? '.cmd' : ''));
   if (!existsSync(bin)) return null;
-  const r = spawnSync(bin, args, { cwd: root, encoding: 'utf8', shell: process.platform === 'win32', timeout: 110_000, env: { ...process.env, NODE_NO_WARNINGS: '1' } });
+  // Куча по умолчанию (~4 ГБ) на больших Vue-проектах падает в vue-tsc с «heap out of memory»: поднимаем до 8 ГБ, если лимит не задан
+  const nodeOptions = /--max-old-space-size/.test(process.env.NODE_OPTIONS || '') ? process.env.NODE_OPTIONS : `${process.env.NODE_OPTIONS || ''} --max-old-space-size=8192`.trim();
+  const r = spawnSync(bin, args, { cwd: root, encoding: 'utf8', shell: process.platform === 'win32', timeout: 110_000, env: { ...process.env, NODE_NO_WARNINGS: '1', NODE_OPTIONS: nodeOptions } });
   return r.status === 0 ? null : `${tool} ${args.join(' ')}\n${(r.stdout + r.stderr).trim()}`;
 }
 
