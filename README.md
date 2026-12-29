@@ -134,6 +134,8 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 | `vue`, `vueuse` | Справочники по Vue и VueUse |
 | `skill-brand-architect`, `skill-capacitor-mobile` | Мультибренд и Capacitor для Quasar-проекта |
 | `find-skills` | Поиск и установка скиллов |
+| `/new-task` | Опрос (`grill-with-docs`) → план → `tester` → кодер → проверка; ревью, коммит и MR по просьбе. Запускает только пользователь |
+| `/new-task-full` | То же через флоу `lead-manager`: с циклом ревью и MR или PR в конце после одного «да». Запускает только пользователь |
 
 ## Флоу
 
