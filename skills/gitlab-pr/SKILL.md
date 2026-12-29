@@ -33,7 +33,12 @@ Everything below applies to both; only the commands differ.
 3. Create (+ `--reviewer <username>`):
    - GitLab: `glab mr create --target-branch <target> --title "<branch> (in progress)" --description "..."`
    - GitHub: `gh pr create --base <target> --head <branch> --title "<branch> (in progress)" --body "..."`
-   - Target branch and reviewer — only as the user named them in this request; no defaults, no guessing. Target not named → ask. Reviewer not named → create without reviewer. Reviewer named by full name → GitLab: find the username via `glab api "projects/<id>/members/all?query=<name>"`; GitHub: ask for the username.
+   - Target branch — the one the user named, else the branch the source was created from; don't ask when it is found. Never `develop`/`main` by default.
+     - `git reflog show --format=%gs <branch>`, last line `branch: Created from <X>`.
+     - `<X>` is `HEAD` or a hash → `git reflog --format=%gs`, the oldest `checkout: moving from <X> to <branch>`.
+     - Strip `origin/`. No answer, `<X>` is the source branch itself or not a branch on origin (`git ls-remote --heads origin <X>`) → ask.
+     - Name the chosen target in the reply with the URL.
+   - Reviewer — only as the user named them in this request. Reviewer not named → create without reviewer. Reviewer named by full name → GitLab: find the username via `glab api "projects/<id>/members/all?query=<name>"`; GitHub: ask for the username.
 4. AI review comment — see below.
 5. Return URL; wait.
 
