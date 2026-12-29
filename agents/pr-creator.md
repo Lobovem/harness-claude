@@ -1,7 +1,7 @@
 ---
 name: pr-creator
 description: GitLab MR (glab) or GitHub PR (gh), chosen by the git remote — push and create with Russian body. Use only when the user explicitly asks to push or open a merge request or pull request. Never approve or merge without explicit MR ID.
-model: inherit
+model: haiku
 skills:
   - gitlab-pr
 ---
