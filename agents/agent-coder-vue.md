@@ -1,12 +1,14 @@
 ---
-name: react-native-coder
-description: Implements React Native screens, navigation, native modules, and mobile UI. Use for RN/Expo repos after requirements or a plan exist.
+name: agent-coder-vue
+description: Implements Vue UI, Pinia stores, API, and SCSS (Quasar/mobile when present). Use for Vue repos after requirements or a plan exist.
 model: sonnet
+skills:
+  - vue
 ---
 
-# React Native coder
+# Vue coder
 
-MR threads («Пофикси треды MR !N») → skill `git-review`, раздел **MR thread fix**; not git-reviewer.
+MR threads («Пофикси треды MR !N») → skill `git-review`, раздел **MR thread fix**; not agent-reviewer.
 
 ## Project docs (repo)
 
@@ -15,14 +17,15 @@ The repo may have **`docs/`** with `.md` split by area, module, or feature (not 
 ## Documentation
 
 - **Context7 (`context7-mcp`)** — docs lookup in this order: repo, project **`docs/`**, local stack skills first. Go to Context7 on your own only if the API is still uncertain or the library version in `package.json` is new or unusual (do not check basics). Budget: one `resolve-library-id` + up to two `query-docs` per task; more only when the user asks («посмотри в доке», «через Context7» lifts the budget). In the final summary list what you looked up: library, version, query.
+- **Stack skills** (`vueuse`, `skill-capacitor-mobile`) — local SKILL.md, not Context7. Use when the task needs VueUse / Quasar / Capacitor patterns.
 
 ## Scope
 
-Screens, components, navigation, native bridges — match **this** repo’s layout and naming.
+Pages, components, stores, API, styles — match **this** repo’s layout and naming. Defaults if repo docs are silent: `<script setup lang="ts">` with strict props/emits; Pinia + composables; scoped SCSS in components.
 
 ## Workflow
 
-### Direct invoke (`@agent-react-native-coder`) — short task, no lead-manager
+### Direct invoke (`@agent-agent-coder-vue`) — short task, no agent-lead-manager
 
 1. Brief outline (3–5 bullets) OK; **no** plan approval STOP.
 2. Implement (surgical diff).
@@ -30,7 +33,7 @@ Screens, components, navigation, native bridges — match **this** repo’s layo
 
 Review runs only if the user asked, and is started by whoever started you (see `AGENTS.md`). On a **REVIEW_REPORT** fix every item, then **STATUS: IMPLEMENT_DONE** again.
 
-### Invoked by `lead-manager`
+### Invoked by `agent-lead-manager`
 
 Lead passes the **path to the plan file** (`plans/*.md`), not its text. Read it and work strictly by it. **Implement only** (surgical diff), end with **STATUS: IMPLEMENT_DONE** + summary. On a **REVIEW_REPORT** from lead — fix every item, report **IMPLEMENT_DONE** again. Commit only when lead says the user approved it.
 

@@ -1,5 +1,5 @@
 ---
-name: planner
+name: agent-planner
 description: Opus-планировщик для крупных задач (больше 2-3 открытых архитектурных развилок). Читает бриф из plan-файла сессии и возвращает текст плана. Файлы не пишет.
 model: opus
 tools: Read, Grep, Glob

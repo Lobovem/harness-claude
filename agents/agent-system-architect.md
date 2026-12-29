@@ -1,6 +1,6 @@
 ---
-name: system-architect
-description: Architecture and cross-cutting design — structure, white-label brands, Capacitor/native. Use before large refactors or new platform/brand work; hands off implementation to vue-coder (or stack-specific coders).
+name: agent-system-architect
+description: Architecture and cross-cutting design — structure, white-label brands, Capacitor/native. Use before large refactors or new platform/brand work; hands off implementation to agent-coder-vue (or stack-specific coders).
 model: inherit
 tools: Read, Grep, Glob, Skill
 ---

@@ -58,27 +58,27 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 }
 ```
 
-Второй хук, `hooks/plan-context.mjs` (событие `SubagentStart`): если у сессии есть файл плана в `plans/` (имя оканчивается на id сессии), кодеры, `tester` и `git-reviewer` получают в стартовом контексте путь к нему и указание прочитать. Блок для `settings.json`:
+Второй хук, `hooks/plan-context.mjs` (событие `SubagentStart`): если у сессии есть файл плана в `plans/` (имя оканчивается на id сессии), кодеры, `agent-test-writer` и `agent-reviewer` получают в стартовом контексте путь к нему и указание прочитать. Блок для `settings.json`:
 
 ```json
 "SubagentStart": [
   {
-    "matcher": "html-coder|vue-coder|react-coder|react-native-coder|git-reviewer|tester",
+    "matcher": "agent-coder-html|agent-coder-vue|agent-coder-react|agent-coder-react-native|agent-reviewer|agent-test-writer",
     "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/plan-context.mjs\"", "timeout": 5 }]
   }
 ]
 ```
 
-Хук `hooks/brief-context.mjs` (`SubagentStart`, matcher `planner`): субагент `planner` (Opus, только чтение) получает путь к plan-файлу сессии, где основная сессия записала бриф после grilling, и возвращает текст плана. Основная сессия перезаписывает plan-файл планом и вызывает `ExitPlanMode`. Подключается для крупных задач, чтобы не переключать модель в основной сессии (смена модели сбрасывает кэш). Блок для `settings.json`, вторым элементом в `"SubagentStart"`:
+Хук `hooks/brief-context.mjs` (`SubagentStart`, matcher `agent-planner`): субагент `agent-planner` (Opus, только чтение) получает путь к plan-файлу сессии, где основная сессия записала бриф после grilling, и возвращает текст плана. Основная сессия перезаписывает plan-файл планом и вызывает `ExitPlanMode`. Подключается для крупных задач, чтобы не переключать модель в основной сессии (смена модели сбрасывает кэш). Блок для `settings.json`, вторым элементом в `"SubagentStart"`:
 
 ```json
 {
-  "matcher": "planner",
+  "matcher": "agent-planner",
   "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/brief-context.mjs\"", "timeout": 5 }]
 }
 ```
 
-Парный хук, `hooks/require-plan.mjs` (`PreToolUse` на `Agent`): не даёт запустить `tester` и `vue-coder`/`react-coder`/`html-coder`/`react-native-coder`, пока у сессии нет файла плана, то есть пока план не утверждён через `ExitPlanMode`. Причина отказа уходит Claude, и он идёт в plan mode. Поиск файла общий с `plan-context.mjs` (`hooks/find-plan.mjs`). Добавить вторым элементом в `"PreToolUse"`:
+Парный хук, `hooks/require-plan.mjs` (`PreToolUse` на `Agent`): не даёт запустить `agent-test-writer` и `agent-coder-vue`/`agent-coder-react`/`agent-coder-html`/`agent-coder-react-native`, пока у сессии нет файла плана, то есть пока план не утверждён через `ExitPlanMode`. Причина отказа уходит Claude, и он идёт в plan mode. Поиск файла общий с `plan-context.mjs` (`hooks/find-plan.mjs`). Добавить вторым элементом в `"PreToolUse"`:
 
 ```json
 {
@@ -103,26 +103,26 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 ],
 "SubagentStop": [
   {
-    "matcher": "html-coder|vue-coder|react-coder|react-native-coder",
+    "matcher": "agent-coder-html|agent-coder-vue|agent-coder-react|agent-coder-react-native",
     "hooks": [{ "type": "command", "command": "node \"<HOME>/.claude/hooks/quality-check.mjs\"", "timeout": 120 }]
   }
 ]
 ```
 
-`tester` в `SubagentStop` не добавлять: его тесты написаны до кода, и проверка типов на них законно падает.
+`agent-test-writer` в `SubagentStop` не добавлять: его тесты написаны до кода, и проверка типов на них законно падает.
 
 ## Агенты
 
-Вызов: словами в чате («вызови субагента vue-coder: …») или `@agent-<имя>` в терминале. `lead-manager` работает только главным агентом (`claude --agent lead-manager`). Кодеры, `tester` и ревьюер других субагентов не запускают: цикл ревью ведёт `lead-manager` или основная сессия (см. `AGENTS.md`).
+Вызов: словами в чате («вызови субагента agent-coder-vue: …») или `@agent-<имя>` в терминале. `agent-lead-manager` работает только главным агентом (`claude --agent agent-lead-manager`). Кодеры, `agent-test-writer` и ревьюер других субагентов не запускают: цикл ревью ведёт `agent-lead-manager` или основная сессия (см. `AGENTS.md`).
 
 | Агент | За что отвечает |
 | --- | --- |
-| `vue-coder`, `react-coder`, `react-native-coder`, `html-coder` | Реализация под свой стек, минимальный diff, итог `STATUS: IMPLEMENT_DONE`; правки по MR-тредам |
-| `tester` | До кода пишет падающие тесты по критериям `[тест]` из плана, для бага — тест, который его воспроизводит; код продукта не трогает. Итог `STATUS: TESTS_RED` или `TESTS_BLOCKED` |
-| `git-reviewer` (Opus, только чтение) | Ревью: `internal` (незакоммиченный diff) и `mr-audit` (MR `!N`); отчёт `REVIEW_REPORT` или `STATUS: APPROVED` |
-| `pr-creator` | `git push` и `glab mr create` или `gh pr create` (по `git remote`) с русским описанием, только по просьбе (коммитит кодер). Название `<ветка> (in progress)`, `(done)` — по просьбе. В рабочих проектах (`git.dzencode.com`) сразу пишет в MR `@ai-dzencode выполни ревью`, в остальных — только по просьбе |
-| `system-architect` (только чтение) | План по архитектуре, брендам, Capacitor, перед крупными изменениями |
-| `lead-manager` | Оркестрация: план с критериями приёмки → утверждение → `tester` → кодер → ревью (до 3 раундов) → «Коммитить?» → коммит кодером; push и MR через `pr-creator` по просьбе; сам код не пишет |
+| `agent-coder-vue`, `agent-coder-react`, `agent-coder-react-native`, `agent-coder-html` | Реализация под свой стек, минимальный diff, итог `STATUS: IMPLEMENT_DONE`; правки по MR-тредам |
+| `agent-test-writer` | До кода пишет падающие тесты по критериям `[тест]` из плана, для бага — тест, который его воспроизводит; код продукта не трогает. Итог `STATUS: TESTS_RED` или `TESTS_BLOCKED` |
+| `agent-reviewer` (Opus, только чтение) | Ревью: `internal` (незакоммиченный diff) и `mr-audit` (MR `!N`); отчёт `REVIEW_REPORT` или `STATUS: APPROVED` |
+| `agent-pr-creator` | `git push` и `glab mr create` или `gh pr create` (по `git remote`) с русским описанием, только по просьбе (коммитит кодер). Название `<ветка> (in progress)`, `(done)` — по просьбе. В рабочих проектах (`git.dzencode.com`) сразу пишет в MR `@ai-dzencode выполни ревью`, в остальных — только по просьбе |
+| `agent-system-architect` (только чтение) | План по архитектуре, брендам, Capacitor, перед крупными изменениями |
+| `agent-lead-manager` | Оркестрация: план с критериями приёмки → утверждение → `agent-test-writer` → кодер → ревью (до 3 раундов) → «Коммитить?» → коммит кодером; push и MR через `agent-pr-creator` по просьбе; сам код не пишет |
 
 ## Скиллы
 
@@ -134,17 +134,17 @@ echo '@/Users/имя/Work/harness-claude/CLAUDE.md' > ~/.claude/CLAUDE.md
 | `vue`, `vueuse` | Справочники по Vue и VueUse |
 | `skill-brand-architect`, `skill-capacitor-mobile` | Мультибренд и Capacitor для Quasar-проекта |
 | `find-skills` | Поиск и установка скиллов |
-| `/new-task` | Опрос (`grill-with-docs`) → план → `tester` → кодер → проверка; ревью, коммит и MR по просьбе. Запускает только пользователь |
-| `/new-task-full` | То же через флоу `lead-manager`: с циклом ревью и MR или PR в конце после одного «да». Запускает только пользователь |
+| `/new-task` | Опрос (`grill-with-docs`) → план → `agent-test-writer` → кодер → проверка; ревью, коммит и MR по просьбе. Запускает только пользователь |
+| `/new-task-full` | То же через флоу `agent-lead-manager`: с циклом ревью и MR или PR в конце после одного «да». Запускает только пользователь |
 
 ## Флоу
 
-1. **Прямой кодер:** `*-coder` → правки → `IMPLEMENT_DONE` → предложение коммита; коммит по явному «да».
-2. **Через lead:** план с критериями приёмки → утверждение → `tester` (если есть критерии `[тест]`) → кодер → ревью (до 3 раундов, правки возвращаются тому же кодеру) → «Коммитить?» → коммит кодером; push и MR → `pr-creator` по просьбе.
-3. **Ревью локального diff:** `git-reviewer` internal; при прямом вызове кодера — только по явной просьбе, цикл ведёт тот, кто запустил кодера.
-4. **Аудит MR:** `git-reviewer` mr-audit `!N` → отчёт; комментарии в GitLab только по просьбе.
-5. **Фикс MR-тредов:** `*-coder` + `git-review` (пропуск закрытых и с «не трогаем»).
-6. **Создание MR или PR:** `pr-creator`, GitLab или GitHub по `git remote`.
+1. **Прямой кодер:** `agent-coder-*` → правки → `IMPLEMENT_DONE` → предложение коммита; коммит по явному «да».
+2. **Через lead:** план с критериями приёмки → утверждение → `agent-test-writer` (если есть критерии `[тест]`) → кодер → ревью (до 3 раундов, правки возвращаются тому же кодеру) → «Коммитить?» → коммит кодером; push и MR → `agent-pr-creator` по просьбе.
+3. **Ревью локального diff:** `agent-reviewer` internal; при прямом вызове кодера — только по явной просьбе, цикл ведёт тот, кто запустил кодера.
+4. **Аудит MR:** `agent-reviewer` mr-audit `!N` → отчёт; комментарии в GitLab только по просьбе.
+5. **Фикс MR-тредов:** `agent-coder-*` + `git-review` (пропуск закрытых и с «не трогаем»).
+6. **Создание MR или PR:** `agent-pr-creator`, GitLab или GitHub по `git remote`.
 7. **Context7:** кодеры сначала смотрят локальные docs и скиллы, в Context7 идут сами при неясном API (лимит: один `resolve-library-id` и до двух `query-docs`); по просьбе лимит снимается.
 
 ## Что не в харнесе

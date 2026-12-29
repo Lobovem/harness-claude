@@ -56,4 +56,4 @@ GitLab: `glab mr approve <ID>`, then `glab mr merge <ID>`; GitHub: `gh pr merge 
 
 ## Fix MR review threads
 
-`*-coder` only — skill `git-review` → «MR thread fix». Not git-reviewer.
+`agent-coder-*` only — skill `git-review` → «MR thread fix». Not agent-reviewer.

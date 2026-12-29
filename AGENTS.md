@@ -14,8 +14,8 @@ git commit, push, glab mr create/merge/approve/note — only when I ask; glab ap
 
 Project parameters (test command and folder, lint/build scripts, GitLab or GitHub) come from the repo, never from this file or another project.
 
-Tests first: plans list acceptance criteria marked `[тест]` or `[вручную]`. In the `lead-manager` flow `tester` writes failing tests for `[тест]` before the coder; when a coder is called directly — only on my explicit request. Coders make these tests pass and never edit, skip or delete them; a test that looks wrong is reported, not changed.
+Tests first: plans list acceptance criteria marked `[тест]` or `[вручную]`. In the `agent-lead-manager` flow `agent-test-writer` writes failing tests for `[тест]` before the coder; when a coder is called directly — only on my explicit request. Coders make these tests pass and never edit, skip or delete them; a test that looks wrong is reported, not changed.
 
-Review loop: in the `lead-manager` flow `git-reviewer` runs after every coder; when a coder is called directly — only on my explicit request. The loop coder → `git-reviewer` → fixes by the same coder → review is run by whoever started the coder (`lead-manager` or the main session), until `STATUS: APPROVED`, max 3 rounds. Coders, `tester` and the reviewer do not start other subagents.
+Review loop: in the `agent-lead-manager` flow `agent-reviewer` runs after every coder; when a coder is called directly — only on my explicit request. The loop coder → `agent-reviewer` → fixes by the same coder → review is run by whoever started the coder (`agent-lead-manager` or the main session), until `STATUS: APPROVED`, max 3 rounds. Coders, `agent-test-writer` and the reviewer do not start other subagents.
 
 Subagents report in Russian; do not translate markers `STATUS: TESTS_RED`, `STATUS: TESTS_BLOCKED`, `STATUS: IMPLEMENT_DONE`, `STATUS: APPROVED`, `REVIEW_REPORT`. A coder never approves itself.

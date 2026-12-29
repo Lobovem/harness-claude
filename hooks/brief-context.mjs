@@ -1,4 +1,4 @@
-// SubagentStart(planner): бриф лежит в plan-файле сессии (plansDirectory, имя оканчивается на id сессии).
+// SubagentStart(agent-planner): бриф лежит в plan-файле сессии (plansDirectory, имя оканчивается на id сессии).
 // Отдельный от plan-context.mjs: тот говорит «работай по плану, ревьюер сверит diff», планировщику это не подходит.
 import { readFileSync } from 'node:fs';
 import { findPlan } from './find-plan.mjs';

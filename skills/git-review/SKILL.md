@@ -1,17 +1,17 @@
 ---
 name: git-review
-description: Review playbook for git-reviewer — internal uncommitted diff (REVIEW_REPORT) and external GitLab MR audit. MR thread fixes are done by coders (see MR thread fix section). Use when reviewing code or MRs.
+description: Review playbook for agent-reviewer — internal uncommitted diff (REVIEW_REPORT) and external GitLab MR audit. MR thread fixes are done by coders (see MR thread fix section). Use when reviewing code or MRs.
 ---
 
 # Code review
 
-## Режимы (один субагент `git-reviewer`)
+## Режимы (один субагент `agent-reviewer`)
 
 | Режим              | Когда                      | Команда / prompt                                      |
 | ------------------ | -------------------------- | ----------------------------------------------------- |
-| **internal**       | Локальный diff: в flow `lead-manager` после каждого кодера, иначе по явной просьбе | Agent git-reviewer: «internal, uncommitted diff» / `@agent-git-reviewer` |
-| **mr-audit**       | Ревью чужого MR в GitLab (явный режим)        | Agent git-reviewer: «mr-audit MR !N» / `@agent-git-reviewer`                            |
-| **mr-fix-threads** | Пофиксить открытые треды (явный режим)        | **\*-coder**, не reviewer (см. ниже)                                             |
+| **internal**       | Локальный diff: в flow `agent-lead-manager` после каждого кодера, иначе по явной просьбе | Agent agent-reviewer: «internal, uncommitted diff» / `@agent-agent-reviewer` |
+| **mr-audit**       | Ревью чужого MR в GitLab (явный режим)        | Agent agent-reviewer: «mr-audit MR !N» / `@agent-agent-reviewer`                            |
+| **mr-fix-threads** | Пофиксить открытые треды (явный режим)        | **agent-coder-\***, не reviewer (см. ниже)                                             |
 
 Reviewer **readonly** — не правит файлы репозитория.
 
@@ -43,7 +43,7 @@ Reviewer **readonly** — не правит файлы репозитория.
 
 Кто запускает reviewer и как идёт цикл до **STATUS: APPROVED** — см. `AGENTS.md`. Файлы не правишь: только отчёт.
 
-### git-reviewer checklist (internal)
+### agent-reviewer checklist (internal)
 
 Сначала общий раздел «Что проверять» выше, затем:
 
@@ -57,7 +57,7 @@ Reviewer **readonly** — не правит файлы репозитория.
 
 ---
 
-## External MR audit (git-reviewer, mr-audit)
+## External MR audit (agent-reviewer, mr-audit)
 
 1. `git fetch origin`
 2. `glab mr view <ID>` — ветка, URL
@@ -76,9 +76,9 @@ Reviewer **не** фиксит код и **не** resolve треды в этом
 
 ---
 
-## MR thread fix (\*-coder, не git-reviewer)
+## MR thread fix (agent-coder-\*, не agent-reviewer)
 
-Задача: «пофикси треды MR !N» → **html-coder** / **vue-coder** / …
+Задача: «пофикси треды MR !N» → **agent-coder-html** / **agent-coder-vue** / …
 
 ### Источник правды
 
@@ -115,4 +115,4 @@ Reviewer **не** фиксит код и **не** resolve треды в этом
 
 Таблица: discussion prefix | fix / skip / resolved | файл | причина skip.
 
-После MR thread fix — internal review (**Agent git-reviewer internal**) **только** если user явно попросил ревью.
+После MR thread fix — internal review (**Agent agent-reviewer internal**) **только** если user явно попросил ревью.

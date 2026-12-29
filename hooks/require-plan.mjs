@@ -1,9 +1,9 @@
-// PreToolUse(Agent|Task): кодер и tester не стартуют без утверждённого плана сессии.
+// PreToolUse(Agent|Task): кодер и agent-test-writer не стартуют без утверждённого плана сессии.
 // План появляется только через ExitPlanMode (approve пользователя) в plansDirectory; его же отдаёт кодеру plan-context.mjs.
 import { readFileSync } from 'node:fs';
 import { findPlan } from './find-plan.mjs';
 
-const CODERS = new Set(['tester', 'vue-coder', 'react-coder', 'html-coder', 'react-native-coder']);
+const CODERS = new Set(['agent-test-writer', 'agent-coder-vue', 'agent-coder-react', 'agent-coder-html', 'agent-coder-react-native']);
 
 const deny = (reason) => process.stdout.write(JSON.stringify({
   hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason },
